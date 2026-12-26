@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030407">
+  <title>Astra · 手势粒子 · 龙凤</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <canvas id="stage" aria-label="可交互三维粒子，按住鼠标吸引，松开爆发"></canvas>
+  <canvas id="trail" aria-hidden="true"></canvas>
+  <div id="chrome">
+    <header>
+      <h1><img src="mark.svg" width="38" height="38" alt="">Astra</h1>
+      <span class="scene" id="title">星核</span>
+      <div class="writing">
+        <button id="write" data-icon="pen" aria-label="粒子写字" aria-pressed="false" title="粒子写字（W）"><span>粒子写字</span></button>
+        <div id="inkTools" hidden>
+          <button id="undoInk" data-icon="undo" title="撤销上一笔（Ctrl + Z）" aria-label="撤销上一笔" disabled><span>撤销</span></button>
+          <button id="clearInk" data-icon="erase" title="清空笔迹（Delete）" aria-label="清空笔迹" disabled><span>清空</span></button>
+        </div>
+      </div>
+      <div class="tools">
+        <button data-icon="help" id="guide" title="操作指南（?）" aria-label="操作指南"><span>操作指南</span></button>
+        <button data-icon="soundOff" id="sound" aria-pressed="false" aria-label="开启音效" title="开启音效"></button>
+        <button data-icon="sliders" id="adjust" title="画面设置" aria-label="画面设置" aria-expanded="false" aria-controls="panel"></button>
+        <button data-icon="expand" id="full" title="全屏（F）" aria-label="全屏"></button>
+        <button class="primary" id="camera" data-icon="video" aria-pressed="false"><span>开启手势</span></button>
+      </div>
+    </header>
+    <section id="preview" data-state="off" data-gesture="none" aria-label="摄像头与手势识别">
+      <div class="camHead">
+        <span id="camLabel"><i></i><span id="camState">摄像头未开启</span></span>
+        <button id="camStart" aria-label="开启手势识别">开启识别</button>
+        <button id="camSize" data-icon="expand" aria-label="放大预览" title="放大预览" aria-pressed="false" hidden></button>
+        <button id="camToggle" data-icon="up" title="收起预览" aria-label="收起预览" aria-expanded="false" aria-controls="camBody" hidden></button>
+      </div>
+      <label class="camSource" data-icon="video">
+        <select id="camDevice" aria-label="选择摄像头" disabled><option value="">优先使用电脑摄像头</option></select>
+      </label>
+      <div id="camBody" hidden>
+        <div id="feed">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas width="640" height="480" id="skeleton" aria-hidden="true"></canvas>
+        </div>
+        <div id="camInfo"><strong id="tracking" role="status">等待手势</strong><span id="camAction"></span></div>
+      </div>
+      <div id="camMsg" hidden></div>
+    </section>
+    <button id="prev" class="nav" aria-label="上一造型" data-icon="left" title="上一造型（←）"></button>
+    <button id="next" class="nav" aria-label="下一造型" data-icon="right" title="下一造型（→）"></button>
+    <div id="deck">
+      <div id="hint"><span id="activity"></span><span id="hintText">按住聚拢，松开爆发</span></div>
+      <nav id="forms" aria-label="粒子造型"></nav>
+    </div>
+    <button class="side" id="play" data-icon="play" aria-pressed="false" title="自动轮播（A）"><span>自动轮播</span></button>
+    <button class="side" id="snapshot" data-icon="capture" title="保存粒子画面（P）"><span>保存画面</span></button>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <aside id="panel" aria-label="画面设置" hidden>
+    <div class="heading"><h2>画面设置</h2><button data-icon="close" aria-label="关闭设置" id="dismiss"></button></div>
+    <div class="row"><span>粒子配色</span><span id="paletteName"></span></div>
+    <div id="palettes"></div>
+    <div id="sliders"></div>
+    <div id="options"></div>
+    <button id="reset" data-icon="reset">恢复默认</button>
+  </aside>
+  <dialog id="manual" aria-labelledby="manualTitle">
+    <div class="heading"><h2 id="manualTitle">操作指南</h2><button id="close" data-icon="close" aria-label="关闭指南"></button></div>
+    <p>点击「开启手势」并允许访问电脑摄像头。画面默认收起，右上角显示识别状态。点击状态旁的箭头可查看镜像画面、手部连线及切换镜头。弱光增强与局部重检会自动启用，若长时间未检测到手，请靠近镜头，让手指完整入镜。</p>
+    <div class="moves">
+      <div>握拳 <b>吸引粒子</b></div><div>张开手掌 <b>向外爆发</b></div>
+      <div>食指移动 <b>拨动光点</b></div><div>拇指与食指捏合 <b>定格</b></div>
+      <div>比出 V 手势 <b>下一造型</b></div><div>双手比心 <b>切换爱心</b></div>
+      <div>双手拉开或靠近 <b>缩放</b></div><div>放下手 <b>恢复造型</b></div>
+    </div>
+    <h3>粒子写字</h3>
+    <p>按 W 或点击「粒子写字」。只伸食指写字，张开手掌或放下手抬笔。也可以用鼠标或触屏拖动书写。按 Ctrl + Z 撤销一笔，Delete 清空，P 保存画面。退出写字后笔迹会隐藏，再次进入可以接着写。刷新网页会清空笔迹。</p>
+    <h3>鼠标和键盘</h3>
+    <p>移动指针拨动粒子。按住左键吸引，松开爆发。右键拖动旋转，滚轮缩放，双击复位。凤凰和巨龙的动作速度可在画面设置里调节。</p>
+    <div class="shortcuts"><span><kbd>1–9</kbd> 选择造型</span><span><kbd>0</kbd> 凤凰展翅</span><span><kbd>−</kbd> 巨龙盘旋</span><span><kbd>← →</kbd> 切换造型</span><span><kbd>空格</kbd> 爆发</span><span><kbd>H</kbd> 隐藏或恢复界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>A</kbd> 轮播</span><span><kbd>P</kbd> 保存画面</span></div>
+  </dialog>
+  <div id="error" hidden><h2>暂时无法显示粒子</h2><p id="reason">请用 Chrome 或 Edge 打开，并在浏览器设置中开启图形加速。</p><button class="primary" onclick="location.reload()">重新加载</button></div>
+</main>
+<script>
+if (location.protocol==='file:') {
+  document.getElementById('reason').textContent='请返回项目主目录，双击 Astra.exe 启动。';
+  document.getElementById('error').hidden=false;
+} else {
+  const ping=()=>fetch('/_ping',{cache:'no-store'}).catch(()=>{});
+  setInterval(ping,12000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()});
+  import('./main.js').catch(e=>{console.error(e);document.getElementById('error').hidden=false});
+}
+</script>
+</body></html>

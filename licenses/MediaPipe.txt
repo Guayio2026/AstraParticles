@@ -1,0 +1,22 @@
+MediaPipe Tasks Vision and Hand Landmarker
+Copyright Google LLC and the MediaPipe Authors.
+Distributed under the Apache License, Version 2.0 (see Apache-2.0.txt).
+
+The browser package @mediapipe/tasks-vision version 0.10.21 is distributed
+locally in web/vendor/vision. The ESM bundle vision_bundle.mjs is named
+vision_bundle.js so local HTTP servers serve it as JavaScript. The bundle,
+source map and SIMD and non-SIMD WebAssembly runtimes are otherwise unchanged.
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21
+https://github.com/google-ai-edge/mediapipe
+
+The unmodified MediaPipe Hand Landmarker full Float16 model bundle is
+distributed locally as web/vendor/vision/hand_landmarker.task.
+Source
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+SHA-256
+fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+Documentation and model card
+https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
+
+The adapter scripts load.js and inference.js were written for this project.

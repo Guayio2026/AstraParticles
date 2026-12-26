@@ -1,0 +1,8 @@
+# Preserve the bundled model, libraries and launchers byte for byte.
+*.exe binary
+*.ico binary
+*.task binary
+*.wasm binary
+*.png binary
+*.cmd -text
+web/vendor/** -text

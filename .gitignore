@@ -1,0 +1,15 @@
+# Local development and generated files
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.zip
+Astra-local.exe
+*.pdb
+.env
+.env.*
+!.env.example
